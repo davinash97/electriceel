@@ -648,6 +648,11 @@ public final class VideoStarts {
     private static final class Timer {
         final String videoId;
         final String trigger;
+        /**
+         * Where it was opened from (see VideoStart#origin), null for none
+         */
+        @Nullable
+        String origin;
         final long t0;
         final long ts;
         final boolean isFirstOfRun;
@@ -879,6 +884,10 @@ public final class VideoStarts {
         CronetManager.setRequestFinishedListener(Connections::onRequestFinished);
         // Each /next as it went, kept with its play
         NextRequests.init();
+        // Which Rx task held the main thread (see MainThreadHolds)
+        MainThreadRxTasks.install();
+        // When and how the run's client changed (see VideoLoaderController#describeClientReason)
+        RunClient.init();
         Plays.init(context);
     }
 
@@ -892,6 +901,13 @@ public final class VideoStarts {
      * @param trigger see VideoStart#TRIGGER_OPEN
      */
     public static void start(String videoId, String trigger) {
+        start(videoId, trigger, null);
+    }
+
+    /**
+     * @param origin of a video opened from a row or a grid, its kind (see VideoStart#originOf), null for none
+     */
+    public static void start(String videoId, String trigger, @Nullable String origin) {
         // The services aren't told the one before is over, then a start again: a poToken refresh put off would run in between
         sIsReplacing = true;
 
@@ -927,6 +943,7 @@ public final class VideoStarts {
 
         sTimer = new Timer(videoId, actual, t0, sWallClock.now() - (now - t0), isFirstOfRun,
                 processStart > 0 && t0 >= processStart ? t0 - processStart : -1);
+        sTimer.origin = origin;
         updateStartInProgress();
 
         if (t0 != now) {
@@ -1446,6 +1463,15 @@ public final class VideoStarts {
         int chunk = chunkOf(isInit, isVideo, isAudio);
 
         if (chunk >= 0 && startMs >= sPreparedMs) {
+            // An init asked for again before its track's first segment came isn't loaded, whatever the load before it said: SABR's
+            // server answered that one with no init segment, only its other parts (and often a wait), and the chunk source asks
+            // again. V6Q9HA5D #3: the audio's init was "done" in 37 ms with under 500 bytes and asked again for 11 s more while the
+            // video's first chunk had loaded at 100 Mbps, so the track wasn't seen as stuck (see #isOneTrackStuck), and the start
+            // waited for a network that was there, 2m33s. Not one asked again later (e.g. another format's): the track had loaded.
+            if (isInit && sIsChunkStarted[chunk] && !sIsChunkDone[chunkOf(false, isVideo, isAudio)]) {
+                sIsChunkDone[chunk] = false;
+            }
+
             sIsChunkStarted[chunk] = true;
         }
 
@@ -2553,9 +2579,12 @@ public final class VideoStarts {
         // and nothing said why)
         JSONObject previousExit = timer.isFirstOfRun && !isLookedAt ? getPreviousExitSafely() : null;
 
-        return new VideoStart(timer.ts, timer.videoId, timer.trigger, timer.isFirstOfRun, timer.sinceProcessStartMs, timer.client,
-                timer.protocol, timer.engine, timer.isCached, outcome, endMs - timer.t0, stages, timer.positionMs, timer.video,
+        VideoStart start = new VideoStart(timer.ts, timer.videoId, timer.trigger, timer.isFirstOfRun, timer.sinceProcessStartMs,
+                timer.client, timer.protocol, timer.engine, timer.isCached, outcome, endMs - timer.t0, stages, timer.positionMs, timer.video,
                 timer.videoBitrateKbps, warmUps, state, timer.reason, previousExit);
+        start.origin = timer.origin;
+
+        return start;
     }
 
     @Nullable

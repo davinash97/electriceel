@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.views;
 
+import androidx.annotation.Nullable;
+
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
@@ -22,4 +24,9 @@ public interface BrowseView {
     void focusOnContent();
     boolean isEmpty();
     void updateBadge();
+    /**
+     * The search of the section shown (History or Subscriptions) whose results are shown in place of its cards, null when its cards are
+     * (see BrowsePresenter.searchSection)
+     */
+    void setSectionSearchQuery(@Nullable String query);
 }

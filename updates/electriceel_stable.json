@@ -1,13 +1,35 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.2/ElectricEel_stable_32.80.9.2_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_arm64-v8a.apk",
+      "https://updates.electric-eel.org/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.2/ElectricEel_stable_32.80.9.2_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.2/ElectricEel_stable_32.80.9.2_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_armeabi-v7a.apk"
+    ]
+  },
+  "32.80.9.4": {
+    "versionCode": 2461,
+    "changelog": [
+      "Implemented Make a setting for the minimum allowed resolution for when having bandwidth problems #186",
+      "Implemented Add the ability to search for videos and shorts in history #187",
+      "Implemented Start a different connection in parallel for a stream that is beginning to stall #188"
+    ]
+  },
+  "32.80.9.3": {
+    "versionCode": 2461,
+    "changelog": [
+      "Implemented Jump to current position on live stream #135",
+      "Implemented Add the ability to search for videos and channel names within playlists #156",
+      "Implemented Format release notes better #181",
+      "Implemented Add a Hide Stations feature #182",
+      "Added a Key tester and Show key presses in Settings - System - General - Key mapping",
+      "Added a Merge playlist menu item that adds a device playlist's videos to a YouTube playlist"
     ]
   },
   "32.80.9.2": {
